@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tools, Code, Skills & Subagents — Decision Guide</title>
+<style>
+  /* ── Reset & Base ─────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #f7f7f5;
+    --surface:   #ffffff;
+    --border:    #e2e2de;
+    --text:      #1c1c1a;
+    --muted:     #6b6b67;
+    --accent:    #2563eb;
+    --accent-bg: #eff6ff;
+
+    --tool:      #0f766e;  /* teal */
+    --tool-bg:   #f0fdfa;
+    --code:      #7c3aed;  /* violet */
+    --code-bg:   #faf5ff;
+    --skill:     #b45309;  /* amber */
+    --skill-bg:  #fffbeb;
+    --agent:     #be185d;  /* pink */
+    --agent-bg:  #fdf2f8;
+
+    --warn-bg:   #fffbeb;
+    --warn-border:#d97706;
+
+    --radius: 8px;
+    --radius-sm: 5px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── Layout ───────────────────────────────────────────────────── */
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+
+  /* ── Header ───────────────────────────────────────────────────── */
+  header {
+    border-bottom: 2px solid var(--text);
+    padding-bottom: 20px;
+    margin-bottom: 36px;
+  }
+  header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  /* ── Spectrum bar ─────────────────────────────────────────────── */
+  .spectrum {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 40px;
+  }
+  .spectrum-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+  .spectrum-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 3px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .spectrum-bar .seg {
+    padding: 10px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff;
+    text-align: center;
+  }
+  .seg-tool   { background: var(--tool); }
+  .seg-code   { background: var(--code); }
+  .seg-skill  { background: var(--skill); }
+  .seg-agent  { background: var(--agent); }
+  .spectrum-bar .seg small {
+    display: block;
+    font-weight: 400;
+    font-size: 11px;
+    opacity: 0.88;
+    margin-top: 2px;
+  }
+  .spectrum-caption {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* ── Intro ────────────────────────────────────────────────────── */
+  .intro {
+    color: var(--muted);
+    font-size: 14.5px;
+    margin-bottom: 36px;
+    max-width: 720px;
+    line-height: 1.75;
+  }
+
+  /* ── Section cards ────────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 16px 24px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-header .num {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+  .card-header h2 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  .card-header .tag {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .card-body { padding: 18px 24px; }
+  .card-body p { font-size: 14.5px; color: #333; margin-bottom: 14px; }
+
+  /* colour per section */
+  .card--tool   .card-header { border-left: 4px solid var(--tool); }
+  .card--tool   .card-header .num { background: var(--tool); }
+  .card--tool   .card-header h2   { color: var(--tool); }
+
+  .card--code   .card-header { border-left: 4px solid var(--code); }
+  .card--code   .card-header .num { background: var(--code); }
+  .card--code   .card-header h2   { color: var(--code); }
+
+  .card--skill  .card-header { border-left: 4px solid var(--skill); }
+  .card--skill  .card-header .num { background: var(--skill); }
+  .card--skill  .card-header h2   { color: var(--skill); }
+
+  .card--agent  .card-header { border-left: 4px solid var(--agent); }
+  .card--agent  .card-header .num { background: var(--agent); }
+  .card--agent  .card-header h2   { color: var(--agent); }
+
+  /* ── Two-col use/skip ─────────────────────────────────────────── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  .use-block, .skip-block {
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .use-block  { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .skip-block { background: #fef2f2; border: 1px solid #fecaca; }
+
+  .block-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 7px;
+  }
+  .use-block  .block-title { color: #15803d; }
+  .skip-block .block-title { color: #b91c1c; }
+
+  .use-block  ul, .skip-block ul { padding-left: 16px; }
+  .use-block  li, .skip-block li { font-size: 13.5px; margin: 4px 0; line-height: 1.55; }
+
+  /* ── Warning ──────────────────────────────────────────────────── */
+  .warn {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13.5px;
+    color: #78350f;
+    margin-top: 4px;
+  }
+  .warn-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Code inline & block ──────────────────────────────────────── */
+  code {
+    font-family: "SF Mono", "Fira Code", "Courier New", monospace;
+    background: #f1f1ef;
+    color: #4b4b47;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 12.5px;
+  }
+  pre {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 10px 0 14px;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  /* ── Summary table ────────────────────────────────────────────── */
+  .table-section { margin-top: 44px; }
+  .table-section h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -0.3px;
+  }
+
+  .tbl-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  thead tr { background: #1c1c1a; }
+  thead th {
+    padding: 11px 14px;
+    text-align: left;
+    color: #fff;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  tbody tr:nth-child(even) td { background: #fafaf9; }
+  tbody tr:hover td { background: #f0f6ff; transition: background 0.12s; }
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.55;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: #fff;
+  }
+  .badge-tool  { background: var(--tool); }
+  .badge-code  { background: var(--code); }
+  .badge-skill { background: var(--skill); }
+  .badge-agent { background: var(--agent); }
+  .badge-prompt{ background: #475569; }
+
+  td.eg { color: var(--muted); font-size: 13px; }
+  td.eg code { font-size: 12px; }
+
+  /* ── Meta principle ───────────────────────────────────────────── */
+  .meta {
+    margin-top: 36px;
+    background: #1c1c1a;
+    color: #e5e5e3;
+    border-radius: var(--radius);
+    padding: 22px 28px;
+    font-size: 14.5px;
+    line-height: 1.75;
+  }
+  .meta strong { color: #fff; }
+
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── Header ─────────────────────────────────────────────────── -->
+  <header>
+    <h1>Tools, Code, Skills &amp; Subagents</h1>
+    <p>A decision guide for agentic system design · CWC 2026 Workshop W5</p>
+  </header>
+
+  <!-- ── Intro ──────────────────────────────────────────────────── -->
+  <p class="intro">
+    Every capability you add to an agent has a cost: context tokens, latency, and reasoning overhead.
+    The four primitives below map to four different cost/power tradeoffs.
+    The goal is to match the primitive to the job — pay the cost only when you get the benefit.
+  </p>
+
+  <!-- ── Spectrum ───────────────────────────────────────────────── -->
+  <div class="spectrum">
+    <div class="spectrum-label">
+      <span>Cheaper · simpler · less context</span>
+      <span>More power · more cost</span>
+    </div>
+    <div class="spectrum-bar">
+      <div class="seg seg-tool" >Tool<small>stateless read/write</small></div>
+      <div class="seg seg-code" >Code Execution<small>compute over data</small></div>
+      <div class="seg seg-skill">Skill<small>policy on demand</small></div>
+      <div class="seg seg-agent">Subagent<small>own context window</small></div>
+    </div>
+  </div>
+
+  <!-- ── Card 1: Tool ───────────────────────────────────────────── -->
+  <div class="card card--tool">
+    <div class="card-header">
+      <span class="num">1</span>
+      <h2>Tool</h2>
+      <span class="tag">stateless · deterministic · small output</span>
+    </div>
+    <div class="card-body">
+      <p>
+        A tool is a function the model calls to interact with the outside world.
+        The result lands directly in context — which is also the constraint.
+        Whatever the tool returns competes with everything else in the context window, and you pay tokens for it on every subsequent turn.
+      </p>
+      <div class="two-col">
+        <div class="use-block">
+          <div class="block-title">✓ Use when</div>
+          <ul>
+            <li>The operation is a single, deterministic action: read one record, write one record, call one API endpoint.</li>
+            <li>The result is small — comfortably under 2k tokens.</li>
+            <li>No reasoning is required to produce the output; it is a lookup.</li>
+          </ul>
+        </div>
+        <div class="skip-block">
+          <div class="block-title">✗ Skip when</div>
+          <ul>
+            <li>The tool returns a full data dump (entire CSV, all rows) so the agent can "have context."</li>
+            <li>You would need to call it in a loop over N items — that is a script.</li>
+            <li>The "tool" wraps reasoning, e.g. "analyze these quotes and recommend one" — that is a skill or subagent.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="warn">
+        <span class="warn-icon">⚠</span>
+        <span><strong>Warning sign:</strong> The agent calls the same tool 10+ times in a row with different inputs. A loop of tool calls is almost always a script waiting to be written.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Card 2: Code Execution ─────────────────────────────────── -->
+  <div class="card card--code">
+    <div class="card-header">
+      <span class="num">2</span>
+      <h2>Code Execution</h2>
+      <span class="tag">compute over data · return only the answer</span>
+    </div>
+    <div class="card-body">
+      <p>
+        When the data is large but the answer is small, don't move the data into context — move the computation to the data.
+        The agent writes a short script, runs it in a sandbox, and gets back compact JSON.
+        This is not a separate agent; it is the same agent using Bash as a calculator.
+      </p>
+      <pre><code># Instead of 100+ get_stock_level calls:
+python batch_days_of_cover.py 20
+# → Returns the 20 most urgent SKUs as JSON. One call, ~200 tokens.</code></pre>
+      <div class="two-col">
+        <div class="use-block">
+          <div class="block-title">✓ Use when</div>
+          <ul>
+            <li>You need to filter, rank, or aggregate over many records.</li>
+            <li>A tool would return too much data, but the final answer is small.</li>
+            <li>You need to iterate over N items — one script, not N tool calls.</li>
+          </ul>
+        </div>
+        <div class="skip-block">
+          <div class="block-title">✗ Skip when</div>
+          <ul>
+            <li>The dataset is small enough that a direct tool call is fine.</li>
+            <li>The computation requires live external state the sandbox cannot reach.</li>
+            <li>The logic needs its own reasoning loop — that is a subagent.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="warn">
+        <span class="warn-icon">⚠</span>
+        <span><strong>Warning sign:</strong> A tool described as returning raw rows "so the agent has full visibility." Full visibility is not the goal — correct, cheap answers are.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Card 3: Skill ──────────────────────────────────────────── -->
+  <div class="card card--skill">
+    <div class="card-header">
+      <span class="num">3</span>
+      <h2>Skill</h2>
+      <span class="tag">policy on demand · not always in context</span>
+    </div>
+    <div class="card-body">
+      <p>
+        A skill is an instruction document the agent loads when a relevant task arrives. It does not execute — it is read.
+        The key property is that it stays <em>out of context</em> until needed.
+        A 400-line system prompt covering every scenario is the same knowledge as 5 skills of 80 lines each —
+        but the prompt version pays the full token cost on every request, even when 90% of it is irrelevant.
+      </p>
+      <p>
+        Skills are also the right place to define the <strong>typed contract</strong> for any subagent you delegate to.
+        If a subagent returns prose and the orchestrator parses it, you have a silent failure path.
+        The skill should specify the exact JSON schema the subagent must produce.
+      </p>
+      <div class="two-col">
+        <div class="use-block">
+          <div class="block-title">✓ Use when</div>
+          <ul>
+            <li>The policy applies to <em>some</em> tasks, not all — load on demand.</li>
+            <li>You have output templates: email formats, alert structures, report schemas.</li>
+            <li>You have a typed contract for a subagent handoff.</li>
+            <li>You find yourself writing "always do X before Y" in the system prompt.</li>
+          </ul>
+        </div>
+        <div class="skip-block">
+          <div class="block-title">✗ Skip when</div>
+          <ul>
+            <li>It is live data — that belongs in a database.</li>
+            <li>It changes so frequently the skill would be stale within days.</li>
+            <li>Every single task needs it — then it belongs in the system prompt.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="warn">
+        <span class="warn-icon">⚠</span>
+        <span><strong>Warning sign:</strong> A system prompt over 200 lines, most of which only applies to specific task types. Skills exist precisely to break that up.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Card 4: Subagent ───────────────────────────────────────── -->
+  <div class="card card--agent">
+    <div class="card-header">
+      <span class="num">4</span>
+      <h2>Subagent</h2>
+      <span class="tag">context isolation · typed output · independent goal</span>
+    </div>
+    <div class="card-body">
+      <p>
+        A subagent is a separate agent invocation with its own context window and its own goal.
+        The orchestrator sends a small, well-defined input; the subagent does intensive work inside its own context;
+        it returns a compact, typed result. The justification is always the same:
+        <em>the sub-task needs to load data or do reasoning that would crowd out the main agent's context.</em>
+      </p>
+      <div class="two-col">
+        <div class="use-block">
+          <div class="block-title">✓ Use when</div>
+          <ul>
+            <li>The sub-task needs to load large input (long history, documents) the orchestrator doesn't need to see.</li>
+            <li>The sub-task is genuinely independent and could run in parallel.</li>
+            <li>The sub-task has a clear, bounded goal and a typed output contract defined in a skill.</li>
+          </ul>
+        </div>
+        <div class="skip-block">
+          <div class="block-title">✗ Skip when</div>
+          <ul>
+            <li>The output is a formatted message — use a template/skill.</li>
+            <li>The output is a sort or threshold calculation — use code.</li>
+            <li>The subagent returns prose the orchestrator must parse.</li>
+            <li>The only reason for the subagent is convenience, not context isolation.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="warn">
+        <span class="warn-icon">⚠</span>
+        <span><strong>Warning sign:</strong> "The subagent returns a recommendation in natural language." Prose output from a subagent means the orchestrator is doing NLP on a response it cannot validate. Require JSON.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Summary table ──────────────────────────────────────────── -->
+  <div class="table-section">
+    <h2>Summary Table</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:38%">Situation</th>
+            <th style="width:17%">Reach for</th>
+            <th>Concrete example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Read or write a single record in an external system</td>
+            <td><span class="badge badge-tool">Tool</span></td>
+            <td class="eg"><code>get_stock_level("SKU-042", "WH-EAST")</code> → 50 tokens of JSON</td>
+          </tr>
+          <tr>
+            <td>Compute over many records: filter, rank, aggregate</td>
+            <td><span class="badge badge-code">Code</span></td>
+            <td class="eg">Python script reads 250-SKU CSV, returns the 20 most urgent — one Bash call instead of 100+ tool calls</td>
+          </tr>
+          <tr>
+            <td>Policy or decision rules that apply to some tasks, not all</td>
+            <td><span class="badge badge-skill">Skill</span></td>
+            <td class="eg"><code>reorder-policy</code> skill: safety-stock formula, thresholds, when to escalate vs. auto-order</td>
+          </tr>
+          <tr>
+            <td>Output templates: emails, alerts, reports, notifications</td>
+            <td><span class="badge badge-skill">Skill</span></td>
+            <td class="eg"><code>notify-templates</code> skill: Slack alert format and supplier email boilerplate — replaces a writing subagent</td>
+          </tr>
+          <tr>
+            <td>Typed contract for a subagent handoff</td>
+            <td><span class="badge badge-skill">Skill</span></td>
+            <td class="eg"><code>forecasting</code> skill defines required JSON: <code>&#123;forecast_qty, confidence, method, flags&#125;</code></td>
+          </tr>
+          <tr>
+            <td>Knowledge the agent needs on every single request</td>
+            <td><span class="badge badge-prompt">Prompt</span></td>
+            <td class="eg">Agent name, current date, core identity, write-sink paths</td>
+          </tr>
+          <tr>
+            <td>Sub-task that must load large input into its own context</td>
+            <td><span class="badge badge-agent">Subagent</span></td>
+            <td class="eg">Forecaster loads 90-day sales history, returns <code>&#123;qty: 2100, confidence: 0.41, flags: [...]&#125;</code></td>
+          </tr>
+          <tr>
+            <td>Multiple independent sub-tasks that can run in parallel</td>
+            <td><span class="badge badge-agent">Subagents</span></td>
+            <td class="eg">Three warehouse inventory reports generated simultaneously, each in its own context</td>
+          </tr>
+          <tr>
+            <td>Decision that is essentially a sort with business rules</td>
+            <td><span class="badge badge-skill">Skill</span> or <span class="badge badge-code" style="margin-left:3px">Code</span></td>
+            <td class="eg">Supplier ranking → <code>supplier-selection</code> skill, not a procurement subagent</td>
+          </tr>
+          <tr>
+            <td>Formatting a message or filling a structured template</td>
+            <td><span class="badge badge-skill">Skill</span></td>
+            <td class="eg">Slack alert body → template in <code>notify-templates</code>, not a writing subagent</td>
+          </tr>
+          <tr>
+            <td>Tool output that would flood context with raw rows</td>
+            <td><span class="badge badge-code">Code</span></td>
+            <td class="eg"><code>list_low_stock</code> returning 400 rows → script returning the 20 most urgent SKUs</td>
+          </tr>
+          <tr>
+            <td>Subagent output that must be acted on programmatically</td>
+            <td><span class="badge badge-skill">Skill</span> (contract)</td>
+            <td class="eg">Old: "roughly 2,100 units, medium confidence." → New: <code>&#123;"forecast_qty": 2100, "confidence": 0.41&#125;</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Meta ───────────────────────────────────────────────────── -->
+  <div class="meta">
+    <strong>Meta-principle.</strong>
+    Compute over data — don't dump data into context.
+    Put policy in skills, not the system prompt.
+    Use subagents for context isolation, not convenience.
+    Never parse prose from a subagent: define a typed JSON contract up front and reject anything that doesn't match it.
+    When in doubt, ask: <em>is this primitive paying for itself, or is it just familiar?</em>
+  </div>
+
+</div><!-- /page -->
+</body>
+</html>
